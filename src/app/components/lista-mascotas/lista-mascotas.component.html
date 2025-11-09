@@ -1,0 +1,162 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>🏥 Historial Médico</h1>
+      <p>Gestiona los historiales médicos de todas las mascotas</p>
+    </div>
+    <button class="btn-primary" routerLink="/registro">
+      <span class="icon">➕</span>
+      Nueva Mascota
+    </button>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-icon">🐾</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.totalMascotas }}</h3>
+        <p>Mascotas Totales</p>
+      </div>
+    </div>
+    
+    <div class="stat-card activas">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.mascotasActivas }}</h3>
+        <p>Mascotas Activas</p>
+      </div>
+    </div>
+    
+    <div class="stat-card alertas">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.alertasMedicas }}</h3>
+        <p>Alertas Médicas</p>
+      </div>
+    </div>
+    
+    <div class="stat-card vacunas">
+      <div class="stat-icon">💉</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.vacunasPendientes }}</h3>
+        <p>Vacunas Pendientes</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de Búsqueda -->
+  <div class="filters-panel">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" 
+             [(ngModel)]="filtroBusqueda" 
+             placeholder="Buscar por mascota, dueño, especie...">
+    </div>
+    
+    <div class="filter-group">
+      <select [(ngModel)]="filtroEspecie" class="filter-select">
+        <option value="">🐕 Todas las especies</option>
+        <option value="perro">🐕 Perro</option>
+        <option value="gato">🐈 Gato</option>
+        <option value="ave">🐦 Ave</option>
+        <option value="roedor">🐹 Roedor</option>
+        <option value="otro">❓ Otro</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <select [(ngModel)]="filtroEstado" class="filter-select">
+        <option value="">📊 Todos los estados</option>
+        <option value="activo">🟢 Activo</option>
+        <option value="en-tratamiento">🟡 En Tratamiento</option>
+        <option value="cronico">🟠 Crónico</option>
+        <option value="alta">🔵 Dado de Alta</option>
+      </select>
+    </div>
+    
+    <button (click)="limpiarFiltros()" class="btn-secondary">
+      🗑️ Limpiar Filtros
+    </button>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div class="content-card">
+    <!-- Mensaje cuando no hay mascotas -->
+    <div *ngIf="mascotasFiltradas.length === 0" class="empty-state">
+      <div class="empty-icon">🐾</div>
+      <h3>No hay mascotas registradas</h3>
+      <p>Comienza registrando tu primera mascota para verla aquí</p>
+      <button class="btn-primary" routerLink="/registro">
+        ➕ Registrar Primera Mascota
+      </button>
+    </div>
+
+    <!-- Grid de mascotas -->
+    <div *ngIf="mascotasFiltradas.length > 0" class="mascotas-grid">
+      <div *ngFor="let mascota of mascotasFiltradas" class="mascota-card">
+        <!-- Header de la mascota -->
+        <div class="mascota-header">
+          <div class="mascota-avatar">
+            <span class="avatar-icon">{{ getEspecieIcon(mascota.especie) }}</span>
+          </div>
+          <div class="mascota-info">
+            <h3>{{ mascota.nombre }}</h3>
+            <p>{{ mascota.especie }} • {{ mascota.raza }}</p>
+            <div class="mascota-meta">
+              <span class="edad">📅 {{ mascota.edad }} años</span>
+              <span class="peso">⚖️ {{ mascota.peso }} kg</span>
+            </div>
+          </div>
+          <div class="mascota-status">
+            <span [class]="'status-badge status-' + getEstadoSalud(mascota)">
+              {{ getEstadoSaludTexto(mascota) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Información del dueño -->
+        <div class="dueno-info">
+          <strong>👤 Dueño:</strong> {{ mascota.dueno?.nombre }} {{ mascota.dueno?.apellido }}
+          <span class="telefono">📞 {{ mascota.dueno?.telefono }}</span>
+        </div>
+
+        <!-- Última consulta -->
+        <div class="ultima-consulta" *ngIf="getUltimaConsulta(mascota)">
+          <div class="consulta-header">
+            <span class="fecha">📅 {{ formatearFecha(getUltimaConsulta(mascota).fecha) }}</span>
+            <span class="tipo">🏥 {{ getUltimaConsulta(mascota).tipo }}</span>
+          </div>
+          <p class="diagnostico">{{ getUltimaConsulta(mascota).diagnostico }}</p>
+        </div>
+
+        <!-- Próxima cita -->
+        <div class="proxima-cita" *ngIf="getProximaCita(mascota)">
+          <div class="cita-info">
+            <span class="cita-icon">📅</span>
+            <span class="cita-texto">
+              <strong>Próxima cita:</strong> {{ formatearFecha(getProximaCita(mascota).fecha) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div class="mascota-actions">
+          <button (click)="verHistorialCompleto(mascota.id)" class="btn-action history">
+            📋 Historial
+          </button>
+          <button (click)="editarMascota(mascota.id)" class="btn-action edit">
+            ✏️ Editar
+          </button>
+          <button (click)="agregarConsulta(mascota.id)" class="btn-action add">
+            ➕ Consulta
+          </button>
+          <button (click)="verVacunas(mascota.id)" class="btn-action vaccine">
+            💉 Vacunas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,131 @@
+<div class="app-container">
+  <!-- Header -->
+  <header class="header">
+    <nav class="navbar">
+      <a routerLink="/" class="logo">
+        <span class="logo-icon">🐾</span>
+        <span class="logo-text">VetCare</span>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a routerLink="/" class="nav-link active">Inicio</a></li>
+        <li><a routerLink="/mascotas" class="nav-link">Mascotas</a></li>
+        <li><a routerLink="/citas" class="nav-link">Citas</a></li>
+        <li><a routerLink="/historial" class="nav-link">Historial</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Sistema de Gestión Veterinaria</h1>
+      <p class="hero-subtitle">
+        Optimiza la administración de tu clínica con nuestra solución todo en uno
+      </p>
+      <a class="btn btn-primary" routerLink="/registro">
+        <span>➕</span> Nueva Mascota
+      </a>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🐕</span>
+        <span class="stat-number">2</span>
+        <span class="stat-label">Mascotas Registradas</span>
+      </div>
+      
+      <div class="stat-card">
+        <span class="stat-icon">📅</span>
+        <span class="stat-number">0</span>
+        <span class="stat-label">Citas Pendientes</span>
+      </div>
+      
+      <div class="stat-card">
+        <span class="stat-icon">👤</span>
+        <span class="stat-number">0</span>
+        <span class="stat-label">Dueños Registrados</span>
+      </div>
+      
+      <div class="stat-card">
+        <span class="stat-icon">✓</span>
+        <span class="stat-number">0</span>
+        <span class="stat-label">Citas Hoy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <div class="section-title">
+      <h2>Nuestras Funcionalidades</h2>
+      <p>Descubre todas las herramientas para optimizar tu clínica veterinaria</p>
+    </div>
+    
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">📝</span>
+        <h3>Registro de Mascotas</h3>
+        <p>Registra nuevas mascotas y sus dueños de forma rápida y organizada</p>
+        <a class="btn btn-secondary" routerLink="/registro" style="margin-top: 1rem;">
+          Comenzar
+        </a>
+      </div>
+      
+      <div class="feature-card">
+        <span class="feature-icon">📅</span>
+        <h3>Agenda de Citas</h3>
+        <p>Gestiona las citas veterinarias eficientemente evitando conflictos de horarios</p>
+        <a class="btn btn-secondary" routerLink="/citas" style="margin-top: 1rem;">
+          Ver Agenda
+        </a>
+      </div>
+      
+      <div class="feature-card">
+        <span class="feature-icon">📋</span>
+        <h3>Historial Médico</h3>
+        <p>Consulta el historial completo de cada mascota con todos sus tratamientos</p>
+        <a class="btn btn-secondary" routerLink="/historial" style="margin-top: 1rem;">
+          Consultar
+        </a>
+      </div>
+      
+      <div class="feature-card">
+        <span class="feature-icon">📊</span>
+        <h3>Informes</h3>
+        <p>Genera informes y estadísticas del negocio para tomar mejores decisiones</p>
+        <a class="btn btn-secondary" routerLink="/informes" style="margin-top: 1rem;">
+          Ver Informes
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Router Outlet para otros componentes -->
+  <main>
+    <router-outlet />
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>VetCare</h3>
+        <p>Sistema de gestión veterinaria profesional</p>
+      </div>
+      
+      <div class="footer-section">
+        <h3>Contacto</h3>
+        <p>Email: info@vetcare.com</p>
+        <p>Teléfono: (123) 456-7890</p>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2024 VetCare. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</div>

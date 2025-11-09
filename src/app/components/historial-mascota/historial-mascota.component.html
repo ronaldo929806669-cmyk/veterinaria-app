@@ -1,0 +1,229 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1>🏥 Historial Médico</h1>
+      <p>Historial completo de {{ mascota?.nombre }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" routerLink="/historial">
+        📋 Volver al Listado
+      </button>
+      <button class="btn-primary" (click)="agregarRegistro()">
+        <span class="icon">➕</span>
+        Nuevo Registro
+      </button>
+    </div>
+  </div>
+
+  <!-- Información de la Mascota -->
+  <div class="mascota-profile">
+    <div class="profile-header">
+      <div class="avatar-section">
+        <div class="mascota-avatar large">
+          <span class="avatar-icon">{{ getEspecieIcon(mascota?.especie) }}</span>
+        </div>
+      </div>
+      <div class="profile-info">
+        <h2>{{ mascota?.nombre }}</h2>
+        <div class="profile-details">
+          <div class="detail-item">
+            <span class="label">Especie:</span>
+            <span class="value">{{ mascota?.especie }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Raza:</span>
+            <span class="value">{{ mascota?.raza }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Edad:</span>
+            <span class="value">{{ mascota?.edad }} años</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Peso:</span>
+            <span class="value">{{ mascota?.peso }} kg</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Color:</span>
+            <span class="value">{{ mascota?.color }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="label">Sexo:</span>
+            <span class="value">{{ mascota?.sexo }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-status">
+        <div [class]="'status-card ' + getEstadoSalud()">
+          <h3>Estado de Salud</h3>
+          <div class="status-value">{{ getEstadoSaludTexto() }}</div>
+          <div class="status-icon">{{ getEstadoSaludIcon() }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información del Dueño -->
+    <div class="dueno-section">
+      <h3>👤 Información del Dueño</h3>
+      <div class="dueno-details">
+        <div class="dueno-item">
+          <strong>Nombre:</strong> {{ mascota?.dueno?.nombre }} {{ mascota?.dueno?.apellido }}
+        </div>
+        <div class="dueno-item">
+          <strong>Teléfono:</strong> {{ mascota?.dueno?.telefono }}
+        </div>
+        <div class="dueno-item">
+          <strong>Email:</strong> {{ mascota?.dueno?.email || 'No especificado' }}
+        </div>
+        <div class="dueno-item">
+          <strong>Dirección:</strong> {{ mascota?.dueno?.direccion }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas Rápidas -->
+  <div class="stats-grid mini">
+    <div class="stat-card total">
+      <div class="stat-icon">📋</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.totalRegistros }}</h3>
+        <p>Total Registros</p>
+      </div>
+    </div>
+    
+    <div class="stat-card consultas">
+      <div class="stat-icon">🏥</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.totalConsultas }}</h3>
+        <p>Consultas</p>
+      </div>
+    </div>
+    
+    <div class="stat-card vacunas">
+      <div class="stat-icon">💉</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.totalVacunas }}</h3>
+        <p>Vacunas</p>
+      </div>
+    </div>
+    
+    <div class="stat-card alertas">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-info">
+        <h3>{{ estadisticas.alertasActivas }}</h3>
+        <p>Alertas Activas</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertas Urgentes -->
+  <div *ngIf="alertasUrgentes.length > 0" class="alertas-panel">
+    <div class="alertas-header">
+      <h3>⚠️ Alertas Urgentes</h3>
+      <span class="alertas-count">{{ alertasUrgentes.length }}</span>
+    </div>
+    <div class="alertas-list">
+      <div *ngFor="let alerta of alertasUrgentes" class="alerta-item urgente">
+        <span class="alerta-icon">🔴</span>
+        <div class="alerta-content">
+          <strong>{{ alerta.titulo }}</strong>
+          <p>{{ alerta.descripcion }}</p>
+        </div>
+        <span class="alerta-fecha">{{ formatearFecha(alerta.fecha) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Linea de Tiempo del Historial -->
+  <div class="content-card">
+    <div class="section-header">
+      <h3>📊 Linea de Tiempo Médica</h3>
+      <div class="section-actions">
+        <button class="btn-filter" (click)="filtrarPorTipo('todos')">Todos</button>
+        <button class="btn-filter" (click)="filtrarPorTipo('consulta')">Consultas</button>
+        <button class="btn-filter" (click)="filtrarPorTipo('vacuna')">Vacunas</button>
+        <button class="btn-filter" (click)="filtrarPorTipo('procedimiento')">Procedimientos</button>
+      </div>
+    </div>
+
+    <div *ngIf="historialFiltrado.length === 0" class="empty-state">
+      <div class="empty-icon">📝</div>
+      <h3>No hay registros médicos</h3>
+      <p>Comienza agregando el primer registro médico</p>
+      <button class="btn-primary" (click)="agregarRegistro()">
+        ➕ Agregar Primer Registro
+      </button>
+    </div>
+
+    <div *ngIf="historialFiltrado.length > 0" class="timeline">
+      <div *ngFor="let registro of historialFiltrado" class="timeline-item">
+        <div class="timeline-marker">
+          <div [class]="'marker-icon ' + getTipoRegistroClase(registro.tipo)">
+            {{ getTipoRegistroIcono(registro.tipo) }}
+          </div>
+          <div class="timeline-line"></div>
+        </div>
+        
+        <div class="timeline-content">
+          <div class="registro-header">
+            <div class="registro-info">
+              <h4>{{ registro.titulo }}</h4>
+              <span class="registro-fecha">{{ formatearFecha(registro.fecha) }}</span>
+            </div>
+            <div class="registro-meta">
+              <span class="veterinario">👨‍⚕️ {{ registro.veterinario }}</span>
+              <span [class]="'estado-badge ' + getEstadoRegistroClase(registro.estado)">
+                {{ registro.estado }}
+              </span>
+            </div>
+          </div>
+
+          <div class="registro-body">
+            <div class="diagnostico-section" *ngIf="registro.diagnostico">
+              <strong>🔍 Diagnóstico:</strong>
+              <p>{{ registro.diagnostico }}</p>
+            </div>
+
+            <div class="tratamiento-section" *ngIf="registro.tratamiento">
+              <strong>💊 Tratamiento:</strong>
+              <p>{{ registro.tratamiento }}</p>
+            </div>
+
+            <div class="medicamentos-section" *ngIf="registro.medicamentos?.length">
+              <strong>🧪 Medicamentos:</strong>
+              <div class="medicamentos-list">
+                <span *ngFor="let med of registro.medicamentos" class="medicamento-tag">
+                  {{ med }}
+                </span>
+              </div>
+            </div>
+
+            <div class="observaciones-section" *ngIf="registro.observaciones">
+              <strong>📝 Observaciones:</strong>
+              <p>{{ registro.observaciones }}</p>
+            </div>
+
+            <div class="registro-stats">
+              <span class="stat-item">💰 Costo: S/ {{ registro.costo || '0.00' }}</span>
+              <span class="stat-item">⏱️ Duración: {{ registro.duracion || 'No especificada' }}</span>
+              <span class="stat-item">🎯 Próximo control: {{ registro.proximoControl ? formatearFecha(registro.proximoControl) : 'No programado' }}</span>
+            </div>
+          </div>
+
+          <div class="registro-actions">
+            <button class="btn-action edit" (click)="editarRegistro(registro.id)">
+              ✏️ Editar
+            </button>
+            <button class="btn-action delete" (click)="eliminarRegistro(registro.id)">
+              🗑️ Eliminar
+            </button>
+            <button class="btn-action print" (click)="imprimirRegistro(registro.id)">
+              🖨️ Imprimir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
